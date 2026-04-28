@@ -1,7 +1,10 @@
 # PRD: Personalized Cold Email Generator
-**Version:** 1.0  
+**Version:** 1.1  
 **Author:** MBA Coding Assignment  
-**Status:** Ready for Implementation  
+**Status:** Implemented  
+**Last updated:** April 2026
+
+> v1.1 changes from v1.0: light mode color scheme, per-card regenerate with custom instructions, sender profile saved to localStorage.
 
 ---
 
@@ -34,7 +37,7 @@ Build a single-page web app that takes a user's pitch context and a target perso
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | Target Person's Background | Textarea | Yes | LinkedIn bio, role, company, any relevant context |
-| Sender's Context & Ask | Textarea | Yes | Who the sender is, what they're asking for |
+| Sender's Context & Ask | Textarea | Yes | Who the sender is, what they're asking for. Auto-fills from saved profile if present. |
 | Goal / Occasion | Select dropdown | No | e.g., Job referral, Intro call, Partnership, Investor meeting, Mentorship, Other |
 | Additional Context | Textarea | No | Shared alma mater, mutual connection, recent news hook, etc. |
 
@@ -42,37 +45,47 @@ Build a single-page web app that takes a user's pitch context and a target perso
 - Light inline validation: both required fields must be non-empty before generation
 - Character count hint on the background textarea (ideal: 100–500 chars)
 
-### 3.2 Generation
-- On "Generate" click: call Claude API with a structured prompt (see Section 7)
+### 3.2 Sender Profile (localStorage)
+- Below the Sender's Context field, show an inline text link: **"Save as my profile"**
+- On click: saves the field value to `localStorage`. Link changes to **"Profile loaded · Clear"**
+- On page load: if a saved profile exists, auto-fill the Sender's Context field and show "Profile loaded · Clear"
+- **Clear**: removes from `localStorage`, updates link to "Save as my profile" (field content preserved)
+- Saved profile is per-browser, per-device — no backend or sync
+
+### 3.3 Generation
+- On "Generate" click: call Claude API with a structured prompt (see Section 5)
 - Show a loading state with skeleton cards or animated placeholder while awaiting response
 - Target response time: under 8 seconds
 - Model: `claude-sonnet-4-20250514`
 
-### 3.3 Output: Three Email Variant Cards
+### 3.4 Output: Three Email Variant Cards
 Each card contains:
 - **Tone badge** (color-coded label): e.g., "Direct & Confident", "Warm & Curious", "Mutual Value"
-- **Strategy label** (1 sentence, italicized): explains the angle, e.g., *"Leads with shared professional context and makes a single, clear ask."*
+- **Strategy label** (1 sentence, italicized): explains the angle
 - **Subject line** (bold, clearly labeled)
 - **Email body** (full text, readable line length ~65 chars)
+- **"What to change?" input**: optional free-text field above the card action buttons
 - **Copy Email button**: copies subject + body to clipboard with a brief "Copied!" confirmation state
 - **Regenerate button** (per card): re-calls the API for that specific variant's tone only, replacing just that card's content
 
-### 3.4 Per-Card Regenerate
-- Each card has its own "↺ Regenerate" button
-- Clicking it shows a loading spinner on that card only
-- Calls the API with the same inputs but instructs it to produce only that one variant's tone
-- Replaces the card content in place; other cards remain unchanged
+### 3.5 Per-Card Regenerate with Custom Instructions
+- Each card has a text input above the action buttons: placeholder "What to change? (optional) — press Enter to regenerate"
+- If left empty: regenerates the same tone with no additional instruction (existing behavior)
+- If filled: appends the instruction to the regenerate prompt so the LLM incorporates the change (e.g. "make it shorter", "add a specific ask for a 20-min call", "more casual tone")
+- Pressing **Enter** in the field triggers regenerate (no need to click the button)
+- Clicking the card enters loading state (spinner overlay on that card only); other cards remain unchanged
+- All regenerate buttons disabled during any active regeneration
 
-### 3.5 Visual Differentiation Between Cards
+### 3.6 Visual Differentiation Between Cards
 Each card must be visually distinct, not just labeled differently:
-- **Card 1 – Direct & Confident**: Accent color: deep navy or slate blue. Badge style: solid fill.
-- **Card 2 – Warm & Curious**: Accent color: amber or warm terracotta. Badge style: soft/muted.
-- **Card 3 – Mutual Value**: Accent color: emerald or sage green. Badge style: outlined/subtle.
+- **Card 1 – Direct & Confident**: Accent color: navy blue. Badge style: solid fill.
+- **Card 2 – Warm & Curious**: Accent color: amber. Badge style: soft/muted.
+- **Card 3 – Mutual Value**: Accent color: emerald green. Badge style: outlined/subtle.
 - Each card uses its accent color on the left border, badge, and copy/regenerate button hover state.
 
-### 3.6 No Backend Required
+### 3.7 No Backend Required
 - All logic runs in the browser
-- API key entered by user in a small settings panel or hardcoded during demo
+- API key entered by user in a small settings panel
 - No server, no database, no auth
 
 ---
@@ -80,19 +93,19 @@ Each card must be visually distinct, not just labeled differently:
 ## 4. UI/UX Description
 
 ### 4.1 Overall Aesthetic Direction
-**"Editorial Utility"** — the app looks like a premium SaaS tool, not a hackathon demo. Think: clean typographic hierarchy, generous whitespace, subtle depth through shadow and layering, one bold accent color with muted supporting tones. Dark-mode preferred (deep charcoal background, off-white text, vivid card accents).
+**"Editorial Utility"** — the app looks like a premium SaaS tool, not a hackathon demo. Clean typographic hierarchy, generous whitespace, subtle depth through shadow and layering. Light mode: warm off-white background, white cards, dark text.
 
-**Typography:** Use `DM Serif Display` or `Playfair Display` for the headline, `DM Sans` or `Sora` for body/UI text. Avoid Inter, Roboto, Arial.
+**Typography:** `DM Serif Display` for the headline and app name. `Sora` for all body/UI text. Avoid Inter, Roboto, Arial.
 
 **Color palette:**
-- Background: `#0f0f13` (near-black)
-- Surface/card: `#1a1a22`
-- Border: `#2c2c38`
-- Text primary: `#f0eee8` (warm white)
-- Text secondary: `#8a8899`
+- Background: `#f2f0eb` (warm off-white)
+- Surface/card: `#ffffff`
+- Border: `#e0dcd6`
+- Text primary: `#1c1b1f`
+- Text secondary: `#706e78`
 - Card 1 accent: `#3b6fd4` (navy blue)
-- Card 2 accent: `#d97b3a` (amber)
-- Card 3 accent: `#3daa7a` (emerald)
+- Card 2 accent: `#c96b28` (amber)
+- Card 3 accent: `#2e9467` (emerald)
 
 **Layout:** Single column input section (centered, max-width 680px), followed by a 3-column card grid (max-width 1200px) that collapses to single column on mobile.
 
@@ -111,14 +124,13 @@ Each card must be visually distinct, not just labeled differently:
 │   ┌──────────────────────────────────────────────────────┐     │
 │   │ Target person's background *                          │     │
 │   │ (LinkedIn bio, role, company, context...)            │     │
-│   │                                                      │     │
 │   └──────────────────────────────────────────────────────┘     │
 │                                                                 │
 │   ┌──────────────────────────────────────────────────────┐     │
 │   │ Your context & what you're asking for *              │     │
 │   │ (Who you are, what you want from this email)         │     │
-│   │                                                      │     │
 │   └──────────────────────────────────────────────────────┘     │
+│   Save as my profile                                            │
 │                                                                 │
 │   Goal (optional)          Additional context (optional)        │
 │   [Intro call ▾]           [e.g., shared alma mater...]        │
@@ -130,21 +142,13 @@ Each card must be visually distinct, not just labeled differently:
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-- Minimal header: app name + optional settings icon (for API key entry)
-- Tagline: "Write emails that actually get replies."
-- Form fields use subtle bordered inputs with floating labels or clear placeholder text
-- Generate button: full-width, accent color fill, clear arrow/icon to indicate action
-
 ---
 
 ### 4.3 Screen: Loading State
 
 - The 3-card grid area appears immediately with skeleton/shimmer cards in each position
-- Each skeleton card shows:
-  - Animated shimmer bar where the tone badge will be
-  - Two shorter shimmer bars (subject line area)
-  - Several shimmer lines (body area)
-- Optionally: a subtle progress message rotates: "Reading the room…" → "Crafting your angles…" → "Almost ready…"
+- Each skeleton card shows animated shimmer bars for badge, subject, and body areas
+- Rotating progress message: "Reading the room…" → "Crafting your angles…" → "Almost ready…"
 - The Generate button becomes disabled and shows a spinner
 
 ---
@@ -162,9 +166,9 @@ Each card must be visually distinct, not just labeled differently:
 │ Subject:         │  │ Subject:         │  │ Subject:         │
 │ [subject line]   │  │ [subject line]   │  │ [subject line]   │
 │                  │  │                  │  │                  │
-│ [email body      │  │ [email body      │  │ [email body      │
-│  full text...]   │  │  full text...]   │  │  full text...]   │
+│ [email body...]  │  │ [email body...]  │  │ [email body...]  │
 │                  │  │                  │  │                  │
+│ [What to change?]│  │ [What to change?]│  │ [What to change?]│
 │ [Copy] [↺ Regen] │  │ [Copy] [↺ Regen] │  │ [Copy] [↺ Regen] │
 └──────────────────┘  └──────────────────┘  └──────────────────┘
 ```
@@ -173,19 +177,18 @@ Each card must be visually distinct, not just labeled differently:
 - Tone badge uses a colored pill/chip
 - Strategy label in secondary text color, italic, below the badge
 - Divider between strategy and email content
-- Subject line labeled "Subject:" in secondary color, email text below
-- Two buttons at the bottom: "Copy Email" (copies subject + body) and "↺ Regenerate"
-- On Copy click: button text flashes "Copied ✓" for 1.5 seconds then reverts
-- On Regenerate click: that card enters loading state (skeleton shimmer), others remain unchanged
-- Input form remains visible above (collapsed or scrolled to) — user can edit and regenerate all
+- "What to change?" input above card action buttons — optional, press Enter to regenerate
+- Two buttons at the bottom: "Copy Email" and "↺ Regenerate"
+- On Copy click: button flashes "Copied ✓" for 1.5 seconds then reverts
+- On Regenerate click: spinner overlay appears on that card only; others remain unchanged
 
 ---
 
 ### 4.5 API Key Settings Panel
 - Small gear icon in top-right corner
-- Clicking opens an inline dropdown or modal with a single input: "Anthropic API Key"
+- Clicking opens an inline dropdown with a single input: "Anthropic API Key"
 - Key is stored in `sessionStorage` (not localStorage, for security)
-- If no key present and user clicks Generate: show inline error "Add your API key in settings (⚙)"
+- If no key present and user clicks Generate: inline error "Add your API key in settings (⚙)"
 
 ---
 
@@ -200,50 +203,23 @@ Your job is to write 3 cold email variants for the user. Each variant must take 
 
 **The 3 variants you must write:**
 
-1. **Direct & Confident** — Gets to the point within the first sentence. Respects the recipient's time. No flattery, no hedging. Concise and assured. Subtext: "I know what I want and I think it's worth your 15 minutes."
+1. **Direct & Confident** — Gets to the point within the first sentence. Respects the recipient's time. No flattery, no hedging. Concise and assured.
 
-2. **Warm & Curious** — Opens with genuine curiosity about the recipient's work or a real observation. Builds a human moment before making the ask. Never sycophantic. Feels like it's from a real person, not a template. Subtext: "I actually paid attention to who you are."
+2. **Warm & Curious** — Opens with genuine curiosity about the recipient's work or a real observation. Builds a human moment before making the ask. Never sycophantic.
 
-3. **Mutual Value** — Frames the ask as a two-way exchange. What does the sender bring to the table? What's in it for the recipient? May reference shared context, mutual network, or complementary goals. Subtext: "This isn't charity — there's something here for both of us."
+3. **Mutual Value** — Frames the ask as a two-way exchange. What does the sender bring to the table? What's in it for the recipient?
 
 **Hard rules:**
 - Each email must be 100–180 words max (body only, not subject)
 - Subject lines must be under 10 words — no clickbait, no all-caps
-- No generic openers: never start with "I hope this email finds you well", "My name is", "I came across your profile", or "I wanted to reach out"
-- Each email must reference something specific from the target's background — no generic praise
+- No generic openers
+- Each email must reference something specific from the target's background
 - First person, active voice, natural sentence rhythm
-- Do not use em-dashes excessively
 - No bullet points inside the email body
 
 **Output format (strict JSON):**
-Return a JSON array with exactly 3 objects. No markdown fences, no preamble, no explanation outside the JSON. Schema:
-
-[
-  {
-    "tone": "Direct & Confident",
-    "accentColor": "blue",
-    "strategy": "One sentence explaining the strategic angle of this email.",
-    "subject": "Subject line here",
-    "body": "Full email body here, plain text, line breaks as \\n"
-  },
-  {
-    "tone": "Warm & Curious",
-    "accentColor": "amber",
-    "strategy": "...",
-    "subject": "...",
-    "body": "..."
-  },
-  {
-    "tone": "Mutual Value",
-    "accentColor": "green",
-    "strategy": "...",
-    "subject": "...",
-    "body": "..."
-  }
-]
+Return a JSON array with exactly 3 objects. No markdown fences, no preamble.
 ```
-
----
 
 ### 5.2 User Prompt Template
 
@@ -265,13 +241,15 @@ Write 3 cold email variants following the system instructions exactly. Return on
 `.trim();
 ```
 
----
-
 ### 5.3 Per-Card Regenerate Prompt
 
-When regenerating a single card, use the same system prompt but modify the user prompt:
+When regenerating a single card, the user may optionally provide a change instruction. If provided, it is appended to the prompt:
 
 ```javascript
+const noteClause = note
+  ? `\n\n**Specific change requested by the user:** ${note}\nIncorporate this instruction while maintaining the tone, strategic angle, and output schema.`
+  : '';
+
 const regeneratePrompt = `
 Here is the context for the cold email:
 
@@ -283,41 +261,33 @@ ${senderContext}
 
 **Goal / occasion:** ${goal || "Not specified"}
 
-**Additional context:** ${additionalContext || "None provided"}
+**Additional context:** ${additionalContext || "None provided"}${noteClause}
 
 Write ONLY the "${toneLabel}" variant. Return a JSON array with exactly 1 object using the same schema as before.
 `.trim();
 ```
 
----
-
 ### 5.4 API Call Implementation
 
 ```javascript
-const generateEmails = async (inputs) => {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-      "anthropic-dangerous-direct-browser-access": "true"
-    },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 1500,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: buildUserPrompt(inputs) }]
-    })
-  });
-
-  const data = await response.json();
-  const text = data.content[0].text;
-  return JSON.parse(text); // returns array of 3 email objects
-};
+const response = await fetch("https://api.anthropic.com/v1/messages", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": apiKey,
+    "anthropic-version": "2023-06-01",
+    "anthropic-dangerous-direct-browser-access": "true"
+  },
+  body: JSON.stringify({
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 1500,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: "user", content: userPrompt }]
+  })
+});
 ```
 
-**Important header:** `"anthropic-dangerous-direct-browser-access": "true"` is required for browser-based API calls to the Anthropic API.
+**Required header:** `"anthropic-dangerous-direct-browser-access": "true"` for browser-based API calls.
 
 ---
 
@@ -326,15 +296,14 @@ const generateEmails = async (inputs) => {
 | Scenario | Behavior |
 |---|---|
 | Missing API key | Inline error below Generate button: "Add your API key in settings (⚙)" |
-| Required fields empty | Inline field-level error: "Required" below each empty field |
-| API returns malformed JSON | Show error card: "Something went wrong. Try regenerating." with a retry button |
-| API rate limit / 429 | Show toast: "Rate limit hit — wait a moment and try again" |
-| Network error | Show toast: "Connection error — check your internet and API key" |
-| API key invalid / 401 | Show toast: "Invalid API key — check your settings" |
-| Response too short / incomplete | Detect missing fields in JSON; show partial card with "Incomplete response" and regenerate button |
-| User clicks Generate mid-generation | Ignore or disable the button during active generation |
-| Very long input (>2000 chars) | Show character count warning; still allow submission |
-| Regenerate while another regeneration in progress | Disable all regenerate buttons during any active call |
+| Required fields empty | Inline field-level error below each empty field |
+| API returns malformed JSON | Error state in card grid with retry button |
+| API rate limit / 429 | Toast: "Rate limit hit — wait a moment and try again" |
+| Network error | Toast: "Connection error — check your internet and API key" |
+| API key invalid / 401 | Toast: "Invalid API key — check your settings" |
+| User clicks Generate mid-generation | Button disabled during active generation |
+| Regenerate while another regeneration in progress | All regenerate buttons disabled during any active call |
+| Regenerate note field empty | Regenerates with no additional instruction (default behavior) |
 
 ---
 
@@ -350,86 +319,66 @@ The following are explicitly not included in v1:
 - Team / multi-user features
 - Tone customization beyond the 3 defined variants
 - Fine-tuned or domain-specific model
-- Dark/light mode toggle (default to dark)
+- Dark/light mode toggle
 - Internationalization / non-English emails
 - Integration with LinkedIn API to auto-pull bios
 - Backend server or database
+- Cross-device profile sync (profile is localStorage only)
 
 ---
 
-## 8. Implementation Notes for Claude Code
+## 8. Implementation Notes
 
 ### File Structure
-Build as a **single `index.html` file** with embedded CSS and JavaScript (or a single-file React app using CDN imports). No build step, no Node.js server.
+Single `index.html` file with embedded CSS and JavaScript. No build step, no Node.js server. Hosted via GitHub Pages.
 
-### Required CDN Libraries (if HTML approach)
-- No external UI frameworks needed — pure CSS
-- Optional: `Marked.js` if you want to render any markdown in responses (not necessary)
-
-### State Management (if React)
-- `formState`: { targetBackground, senderContext, goal, additionalContext }
-- `emails`: array of 3 email objects (or null before generation)
-- `loading`: boolean for full generation
-- `cardLoading`: array of 3 booleans for per-card regenerate
-- `apiKey`: string from sessionStorage
-- `copyState`: array of 3 booleans for copy button feedback
-- `error`: string or null
-
-### Animation Requirements
-- Card entrance: stagger-fade each card in with 100ms delay between them
-- Skeleton shimmer: CSS keyframe animation on loading state
-- Copy button: color flash on success (green checkmark briefly)
-- Generate button: disabled + spinner during loading
-
-### Fonts to Load (Google Fonts)
+### Fonts (Google Fonts)
 ```html
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
 ```
-- Headlines / app name: `DM Serif Display`
-- All UI text: `Sora`
 
-### CSS Variables to Define
+### CSS Variables
 ```css
 :root {
-  --bg: #0f0f13;
-  --surface: #1a1a22;
-  --border: #2c2c38;
-  --text: #f0eee8;
-  --text-secondary: #8a8899;
+  --bg: #f2f0eb;
+  --surface: #ffffff;
+  --border: #e0dcd6;
+  --text: #1c1b1f;
+  --text-secondary: #706e78;
   --accent-blue: #3b6fd4;
-  --accent-amber: #d97b3a;
-  --accent-green: #3daa7a;
+  --accent-amber: #c96b28;
+  --accent-green: #2e9467;
   --radius: 12px;
-  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
 }
 ```
 
-### Copy Button Behavior
-```javascript
-const copyEmail = (index) => {
-  const email = emails[index];
-  const text = `Subject: ${email.subject}\n\n${email.body}`;
-  navigator.clipboard.writeText(text);
-  // Set copyState[index] = true, reset after 1500ms
-};
-```
+### State
+- `emails`: array of 3 email objects (or null)
+- `loading`: boolean for full generation
+- `cardLoading`: array of 3 booleans for per-card regenerate
+- `lastInputs`: stored on generate, reused for regenerate calls
+- API key: `sessionStorage`
+- Sender profile: `localStorage`
 
 ---
 
 ## 9. Success Criteria
 
-The app is complete and demo-ready when:
-- [ ] Form accepts all 4 inputs and validates required fields
-- [ ] Generate button calls the Claude API and returns 3 parsed email objects
-- [ ] 3 cards render with correct content, visually distinct accent colors
-- [ ] Each card shows: tone badge, strategy label, subject line, body
-- [ ] Copy button works and shows confirmation state
-- [ ] Per-card Regenerate works independently without affecting other cards
-- [ ] Loading states (skeleton + spinner) show during all async operations
-- [ ] Error states display for API failures, invalid key, and empty fields
-- [ ] API key stored in sessionStorage, enterable via settings panel
-- [ ] Design matches the dark, editorial aesthetic spec — not generic
+- [x] Form accepts all 4 inputs and validates required fields
+- [x] Generate button calls the Claude API and returns 3 parsed email objects
+- [x] 3 cards render with correct content, visually distinct accent colors
+- [x] Each card shows: tone badge, strategy label, subject line, body
+- [x] Copy button works and shows confirmation state
+- [x] Per-card Regenerate works independently without affecting other cards
+- [x] Per-card Regenerate accepts optional custom instructions and passes them to the LLM
+- [x] Loading states (skeleton + spinner) show during all async operations
+- [x] Error states display for API failures, invalid key, and empty fields
+- [x] API key stored in sessionStorage, enterable via settings panel
+- [x] Sender context auto-saves to localStorage; auto-fills on return visit
+- [x] Design matches light editorial aesthetic — warm off-white, clean typography
+- [x] Hosted on GitHub Pages, accessible via public URL
 
 ---
 
-*End of PRD — ready to hand to Claude Code for full implementation.*
+*End of PRD v1.1*
