@@ -234,6 +234,24 @@
 
     .field-error.show { display: block; }
 
+    .profile-note {
+      font-size: 12px;
+      margin-top: 6px;
+      min-height: 18px;
+      color: var(--text-secondary);
+    }
+
+    .profile-note a {
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .profile-note a:hover        { color: var(--text); }
+    .profile-note .saved-confirm { color: var(--accent-green); font-weight: 500; }
+
     /* ── GENERATE BUTTON ─────────────────────────────────────── */
 
     .generate-btn {
@@ -637,6 +655,7 @@
           placeholder="Who you are, what you want from this email, why now…"
         ></textarea>
         <div class="field-error" id="senderErr">This field is required</div>
+        <div class="profile-note" id="profileNote"></div>
       </div>
 
       <div class="row-2">
@@ -778,11 +797,52 @@ Return a JSON array with exactly 3 objects. No markdown fences, no preamble, no 
       cardsGrid:    el('cardsGrid'),
       loadingMsg:   el('loadingMsg'),
       toastWrap:    el('toastWrap'),
+      profileNote:  el('profileNote'),
     };
 
     /* ── INIT ────────────────────────────────────────────────── */
 
     D.apiKey.value = sessionStorage.getItem('coldcraft_key') || '';
+
+    // Auto-fill sender context from saved profile
+    const _saved = localStorage.getItem('coldcraft_profile');
+    if (_saved) {
+      D.senderCtx.value = _saved;
+      setProfileNote('loaded');
+    }
+
+    D.senderCtx.addEventListener('input', () => {
+      if (!localStorage.getItem('coldcraft_profile')) {
+        setProfileNote(D.senderCtx.value.trim() ? 'save' : 'empty');
+      }
+    });
+
+    /* ── PROFILE ─────────────────────────────────────────────── */
+
+    function setProfileNote(state) {
+      if (state === 'loaded') {
+        D.profileNote.innerHTML = `Profile loaded · <a onclick="clearProfile()">Clear</a>`;
+      } else if (state === 'save') {
+        D.profileNote.innerHTML = `<a onclick="saveProfile()">Save as my profile</a>`;
+      } else if (state === 'saved') {
+        D.profileNote.innerHTML = `<span class="saved-confirm">Saved ✓</span>`;
+        setTimeout(() => setProfileNote('loaded'), 1500);
+      } else {
+        D.profileNote.innerHTML = '';
+      }
+    }
+
+    function saveProfile() {
+      const val = D.senderCtx.value.trim();
+      if (!val) return;
+      localStorage.setItem('coldcraft_profile', val);
+      setProfileNote('saved');
+    }
+
+    function clearProfile() {
+      localStorage.removeItem('coldcraft_profile');
+      setProfileNote(D.senderCtx.value.trim() ? 'save' : 'empty');
+    }
 
     /* ── SETTINGS ────────────────────────────────────────────── */
 
