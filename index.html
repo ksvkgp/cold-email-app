@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ColdCraft — Write emails that actually get replies</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f2f0eb;
+      --surface: #ffffff;
+      --border: #e0dcd6;
+      --text: #1c1b1f;
+      --text-secondary: #706e78;
+      --accent-blue: #3b6fd4;
+      --accent-amber: #c96b28;
+      --accent-green: #2e9467;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────────── */
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .settings-wrapper { position: relative; }
+
+    .settings-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-family: 'Sora', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .settings-btn:hover { border-color: var(--text-secondary); color: var(--text); }
+
+    .settings-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      width: 320px;
+      box-shadow: var(--shadow);
+      z-index: 200;
+      display: none;
+    }
+
+    .settings-panel.open { display: block; }
+
+    .settings-panel label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .settings-panel input[type="password"],
+    .settings-panel input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .settings-panel input:focus { border-color: var(--accent-blue); }
+
+    .settings-hint {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* ── MAIN LAYOUT ────────────────────────────────────────── */
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 32px 100px;
+    }
+
+    /* ── HERO ────────────────────────────────────────────────── */
+
+    .hero {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+
+    /* ── INPUT SECTION ───────────────────────────────────────── */
+
+    .input-section {
+      max-width: 680px;
+      margin: 0 auto 72px;
+    }
+
+    .field-group { margin-bottom: 20px; }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .field-label > span:first-child {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .required { color: var(--accent-amber); }
+
+    .char-count {
+      font-size: 11px;
+      color: var(--text-secondary);
+      transition: color 0.2s;
+    }
+
+    .char-count.warn  { color: var(--accent-amber); }
+    .char-count.good  { color: var(--accent-green); }
+
+    textarea, select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.65;
+      outline: none;
+      resize: vertical;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus, select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 111, 212, 0.12);
+    }
+
+    textarea.field-invalid { border-color: #e05252; }
+    textarea::placeholder  { color: var(--text-secondary); }
+
+    select {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='7' viewBox='0 0 12 7' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%238a8899' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      resize: none;
+      height: 48px;
+    }
+
+    select option { background: var(--surface); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: #e05252;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .field-error.show { display: block; }
+
+    /* ── GENERATE BUTTON ─────────────────────────────────────── */
+
+    .generate-btn {
+      width: 100%;
+      background: var(--accent-blue);
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px 28px;
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    .generate-btn:hover:not(:disabled)  { opacity: 0.88; }
+    .generate-btn:active:not(:disabled) { transform: scale(0.99); }
+    .generate-btn:disabled              { opacity: 0.55; cursor: not-allowed; }
+
+    .spin {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ── INLINE / GLOBAL ERRORS ──────────────────────────────── */
+
+    .global-error {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #e05252;
+      text-align: center;
+      display: none;
+    }
+
+    .global-error.show { display: block; }
+
+    /* ── CARDS SECTION ───────────────────────────────────────── */
+
+    .cards-section { display: none; }
+    .cards-section.visible { display: block; }
+
+    .loading-msg {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 300;
+      min-height: 22px;
+      margin-bottom: 28px;
+      transition: opacity 0.3s;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    /* ── EMAIL CARD ──────────────────────────────────────────── */
+
+    .email-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 3px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .email-card.show { opacity: 1; transform: translateY(0); }
+
+    .email-card.blue  { border-left-color: var(--accent-blue); }
+    .email-card.amber { border-left-color: var(--accent-amber); }
+    .email-card.green { border-left-color: var(--accent-green); }
+
+    /* ── BADGE ───────────────────────────────────────────────── */
+
+    .tone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      width: fit-content;
+      margin-bottom: 10px;
+    }
+
+    /* Card 1 — solid fill */
+    .badge-blue  { background: var(--accent-blue); color: #fff; }
+
+    /* Card 2 — soft/muted */
+    .badge-amber {
+      background: rgba(217, 123, 58, 0.14);
+      color: var(--accent-amber);
+      border: 1px solid rgba(217, 123, 58, 0.28);
+    }
+
+    /* Card 3 — outlined */
+    .badge-green {
+      background: transparent;
+      color: var(--accent-green);
+      border: 1px solid var(--accent-green);
+    }
+
+    /* ── CARD CONTENT ────────────────────────────────────────── */
+
+    .strategy {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-style: italic;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .card-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .field-micro {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .subject-line {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .email-body {
+      font-size: 13.5px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-wrap;
+      flex: 1;
+      margin-bottom: 22px;
+    }
+
+    /* ── CARD ACTIONS ────────────────────────────────────────── */
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .btn-copy, .btn-regen {
+      flex: 1;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: 'Sora', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s;
+    }
+
+    .btn-copy {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-copy:hover                       { border-color: var(--text-secondary); }
+    .btn-copy.copied                      { background: rgba(61,170,122,0.12); border-color: var(--accent-green); color: var(--accent-green); }
+
+    .btn-regen {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-regen:hover:not(:disabled)       { color: var(--text); border-color: var(--text-secondary); }
+    .btn-regen:disabled                   { opacity: 0.38; cursor: not-allowed; }
+
+    .blue  .btn-regen:hover:not(:disabled)  { border-color: var(--accent-blue);  color: var(--accent-blue); }
+    .amber .btn-regen:hover:not(:disabled)  { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .green .btn-regen:hover:not(:disabled)  { border-color: var(--accent-green); color: var(--accent-green); }
+
+    /* ── REGEN NOTE INPUT ────────────────────────────────────── */
+
+    .regen-note {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 12.5px;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .regen-note:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 111, 212, 0.1);
+    }
+
+    .regen-note::placeholder { color: var(--text-secondary); }
+
+    /* ── CARD LOADING OVERLAY ────────────────────────────────── */
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--surface);
+      border-radius: calc(var(--radius) - 1px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .overlay-spin {
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* ── SKELETON ────────────────────────────────────────────── */
+
+    .skel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left-width: 3px;
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .skel-card.blue  { border-left-color: var(--accent-blue); }
+    .skel-card.amber { border-left-color: var(--accent-amber); }
+    .skel-card.green { border-left-color: var(--accent-green); }
+
+    .skel {
+      background: linear-gradient(
+        90deg,
+        #e8e5df 25%,
+        #f0ede8 50%,
+        #e8e5df 75%
+      );
+      background-size: 200% 100%;
+      border-radius: 6px;
+      animation: shimmer 1.7s ease-in-out infinite;
+    }
+
+    /* ── TOAST ───────────────────────────────────────────────── */
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 10px 22px;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      animation: toast-in 0.2s ease forwards;
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+
+    .toast.error   { border-color: #e05252; color: #e05252; }
+    .toast.warn    { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .toast.success { border-color: var(--accent-green); color: var(--accent-green); }
+
+    /* ── KEYFRAMES ───────────────────────────────────────────── */
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmer {
+      0%   { background-position:  200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────── */
+
+    @media (max-width: 960px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      header, main { padding-left: 16px; padding-right: 16px; }
+      .row-2 { grid-template-columns: 1fr; }
+      .settings-panel { width: 280px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── HEADER ──────────────────────────────────────────────── -->
+  <header>
+    <a class="logo" href="#">
+      <span>✉</span> ColdCraft
+    </a>
+    <div class="settings-wrapper">
+      <button class="settings-btn" id="settingsBtn" aria-label="API Key Settings">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        API Key
+      </button>
+      <div class="settings-panel" id="settingsPanel" role="dialog" aria-label="Settings">
+        <label for="apiKeyInput">Anthropic API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        <p class="settings-hint">Stored in sessionStorage only. Sent exclusively to api.anthropic.com.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MAIN ────────────────────────────────────────────────── -->
+  <main>
+
+    <div class="hero">
+      <h1>Write emails that actually get replies.</h1>
+      <p>Paste in your context, get three distinct cold email variants in seconds.</p>
+    </div>
+
+    <!-- Input form -->
+    <div class="input-section">
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Target person's background <span class="required">*</span></span>
+          <span class="char-count" id="bgCount">0 / 500</span>
+        </div>
+        <textarea
+          id="targetBg"
+          rows="5"
+          placeholder="LinkedIn bio, current role, company, notable work, recent news…"
+        ></textarea>
+        <div class="field-error" id="bgErr">This field is required</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span>Your context &amp; what you're asking for <span class="required">*</span></span>
+        </div>
+        <textarea
+          id="senderCtx"
+          rows="4"
+          placeholder="Who you are, what you want from this email, why now…"
+        ></textarea>
+        <div class="field-error" id="senderErr">This field is required</div>
+      </div>
+
+      <div class="row-2">
+        <div class="field-group">
+          <div class="field-label"><span>Goal / Occasion</span></div>
+          <select id="goal">
+            <option value="">Select a goal…</option>
+            <option value="Intro call">Intro call</option>
+            <option value="Job referral">Job referral</option>
+            <option value="Mentorship">Mentorship</option>
+            <option value="Partnership">Partnership</option>
+            <option value="Investor meeting">Investor meeting</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span>Additional context</span></div>
+          <textarea
+            id="extraCtx"
+            rows="2"
+            style="resize:none;"
+            placeholder="Shared alma mater, mutual connection, recent news hook…"
+          ></textarea>
+        </div>
+      </div>
+
+      <button class="generate-btn" id="genBtn">
+        <span id="genLabel">Generate 3 Variants</span>
+        <span id="genIcon" aria-hidden="true">→</span>
+      </button>
+
+      <div class="global-error" id="globalErr"></div>
+    </div>
+
+    <!-- Output cards -->
+    <div class="cards-section" id="cardsSection">
+      <div class="loading-msg" id="loadingMsg"></div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+
+  </main>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* ── CONSTANTS ──────────────────────────────────────────── */
+
+    const SYSTEM_PROMPT = `You are an expert cold email copywriter who has helped founders, executives, and job seekers get responses from people they deeply admire. You understand what makes cold emails actually work: specificity, a clear ask, brevity, and genuine human voice.
+
+Your job is to write 3 cold email variants for the user. Each variant must take a fundamentally different strategic angle — not just a tonal tweak of the same structure.
+
+**The 3 variants you must write:**
+
+1. **Direct & Confident** — Gets to the point within the first sentence. Respects the recipient's time. No flattery, no hedging. Concise and assured. Subtext: "I know what I want and I think it's worth your 15 minutes."
+
+2. **Warm & Curious** — Opens with genuine curiosity about the recipient's work or a real observation. Builds a human moment before making the ask. Never sycophantic. Feels like it's from a real person, not a template. Subtext: "I actually paid attention to who you are."
+
+3. **Mutual Value** — Frames the ask as a two-way exchange. What does the sender bring to the table? What's in it for the recipient? May reference shared context, mutual network, or complementary goals. Subtext: "This isn't charity — there's something here for both of us."
+
+**Hard rules:**
+- Each email must be 100–180 words max (body only, not subject)
+- Subject lines must be under 10 words — no clickbait, no all-caps
+- No generic openers: never start with "I hope this email finds you well", "My name is", "I came across your profile", or "I wanted to reach out"
+- Each email must reference something specific from the target's background — no generic praise
+- First person, active voice, natural sentence rhythm
+- Do not use em-dashes excessively
+- No bullet points inside the email body
+
+**Output format (strict JSON):**
+Return a JSON array with exactly 3 objects. No markdown fences, no preamble, no explanation outside the JSON. Schema:
+
+[
+  {
+    "tone": "Direct & Confident",
+    "accentColor": "blue",
+    "strategy": "One sentence explaining the strategic angle of this email.",
+    "subject": "Subject line here",
+    "body": "Full email body here, plain text, line breaks as \\n"
+  },
+  {
+    "tone": "Warm & Curious",
+    "accentColor": "amber",
+    "strategy": "...",
+    "subject": "...",
+    "body": "..."
+  },
+  {
+    "tone": "Mutual Value",
+    "accentColor": "green",
+    "strategy": "...",
+    "subject": "...",
+    "body": "..."
+  }
+]`;
+
+    const CARD_COLORS = ['blue', 'amber', 'green'];
+
+    const BADGE_CLASS = {
+      blue:  'badge-blue',
+      amber: 'badge-amber',
+      green: 'badge-green',
+    };
+
+    const LOADING_STEPS = [
+      'Reading the room…',
+      'Crafting your angles…',
+      'Almost ready…',
+    ];
+
+    /* ── STATE ──────────────────────────────────────────────── */
+
+    const state = {
+      emails: null,
+      loading: false,
+      cardLoading: [false, false, false],
+      lastInputs: null,
+    };
+
+    /* ── DOM ─────────────────────────────────────────────────── */
+
+    const el = id => document.getElementById(id);
+
+    const D = {
+      settingsBtn:  el('settingsBtn'),
+      settingsPanel:el('settingsPanel'),
+      apiKey:       el('apiKeyInput'),
+      targetBg:     el('targetBg'),
+      senderCtx:    el('senderCtx'),
+      goal:         el('goal'),
+      extraCtx:     el('extraCtx'),
+      genBtn:       el('genBtn'),
+      genLabel:     el('genLabel'),
+      genIcon:      el('genIcon'),
+      globalErr:    el('globalErr'),
+      bgCount:      el('bgCount'),
+      bgErr:        el('bgErr'),
+      senderErr:    el('senderErr'),
+      cardsSection: el('cardsSection'),
+      cardsGrid:    el('cardsGrid'),
+      loadingMsg:   el('loadingMsg'),
+      toastWrap:    el('toastWrap'),
+    };
+
+    /* ── INIT ────────────────────────────────────────────────── */
+
+    D.apiKey.value = sessionStorage.getItem('coldcraft_key') || '';
+
+    /* ── SETTINGS ────────────────────────────────────────────── */
+
+    D.settingsBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      D.settingsPanel.classList.toggle('open');
+    });
+
+    document.addEventListener('click', e => {
+      if (!D.settingsPanel.contains(e.target) && e.target !== D.settingsBtn) {
+        D.settingsPanel.classList.remove('open');
+      }
+    });
+
+    D.apiKey.addEventListener('input', () => {
+      sessionStorage.setItem('coldcraft_key', D.apiKey.value.trim());
+    });
+
+    /* ── CHAR COUNT ──────────────────────────────────────────── */
+
+    D.targetBg.addEventListener('input', () => {
+      const n = D.targetBg.value.length;
+      D.bgCount.textContent = `${n} / 500`;
+      D.bgCount.className = 'char-count' + (n > 500 ? ' warn' : n >= 100 ? ' good' : '');
+    });
+
+    /* ── VALIDATION ──────────────────────────────────────────── */
+
+    function validate() {
+      let ok = true;
+
+      if (!D.targetBg.value.trim()) {
+        D.bgErr.classList.add('show');
+        D.targetBg.classList.add('field-invalid');
+        ok = false;
+      } else {
+        D.bgErr.classList.remove('show');
+        D.targetBg.classList.remove('field-invalid');
+      }
+
+      if (!D.senderCtx.value.trim()) {
+        D.senderErr.classList.add('show');
+        D.senderCtx.classList.add('field-invalid');
+        ok = false;
+      } else {
+        D.senderErr.classList.remove('show');
+        D.senderCtx.classList.remove('field-invalid');
+      }
+
+      return ok;
+    }
+
+    /* ── HELPERS ─────────────────────────────────────────────── */
+
+    function esc(s) {
+      if (!s) return '';
+      return s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function apiKey() {
+      return sessionStorage.getItem('coldcraft_key') || '';
+    }
+
+    /* ── PROMPTS ─────────────────────────────────────────────── */
+
+    function userPrompt(inp) {
+      return `Here is the context for the cold email:
+
+**Target person's background:**
+${inp.bg}
+
+**Sender's context and ask:**
+${inp.sender}
+
+**Goal / occasion:** ${inp.goal || 'Not specified'}
+
+**Additional context:** ${inp.extra || 'None provided'}
+
+Write 3 cold email variants following the system instructions exactly. Return only valid JSON.`.trim();
+    }
+
+    function regenPrompt(inp, toneLabel, note) {
+      const noteClause = note
+        ? `\n\n**Specific change requested by the user:** ${note}\nIncorporate this instruction while maintaining the tone, strategic angle, and output schema.`
+        : '';
+      return `Here is the context for the cold email:
+
+**Target person's background:**
+${inp.bg}
+
+**Sender's context and ask:**
+${inp.sender}
+
+**Goal / occasion:** ${inp.goal || 'Not specified'}
+
+**Additional context:** ${inp.extra || 'None provided'}${noteClause}
+
+Write ONLY the "${toneLabel}" variant. Return a JSON array with exactly 1 object using the same schema as before.`.trim();
+    }
+
+    /* ── API CALL ────────────────────────────────────────────── */
+
+    async function callApi(prompt) {
+      const key = apiKey();
+      if (!key) { const e = new Error('no_key'); e.type = 'no_key'; throw e; }
+
+      let res;
+      try {
+        res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true',
+          },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1500,
+            system: SYSTEM_PROMPT,
+            messages: [{ role: 'user', content: prompt }],
+          }),
+        });
+      } catch {
+        const e = new Error('network'); e.type = 'network'; throw e;
+      }
+
+      if (res.status === 401) { const e = new Error('auth');       e.type = 'auth';       throw e; }
+      if (res.status === 429) { const e = new Error('rate_limit'); e.type = 'rate_limit'; throw e; }
+      if (!res.ok)            { const e = new Error('network');    e.type = 'network';    throw e; }
+
+      const data = await res.json();
+      const raw  = data.content[0].text.trim();
+      const json = raw.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
+
+      try {
+        return JSON.parse(json);
+      } catch {
+        const e = new Error('parse'); e.type = 'parse'; throw e;
+      }
+    }
+
+    /* ── ERROR HANDLING ──────────────────────────────────────── */
+
+    function handleErr(err, inline = false) {
+      const t = err && err.type;
+
+      if (t === 'no_key') {
+        if (inline) showGlobalErr('Add your API key in settings (⚙)');
+        else toast('Add your API key in settings (⚙)', 'error');
+        return;
+      }
+      if (t === 'auth')       { toast('Invalid API key — check your settings', 'error');                    return; }
+      if (t === 'rate_limit') { toast('Rate limit hit — wait a moment and try again', 'warn');              return; }
+      if (t === 'network')    { toast('Connection error — check your internet and API key', 'error');       return; }
+      if (t === 'parse')      { toast('Received malformed response — try regenerating', 'error');           return; }
+      toast('Something went wrong — try again', 'error');
+    }
+
+    function showGlobalErr(msg) {
+      D.globalErr.textContent = msg;
+      D.globalErr.classList.add('show');
+    }
+
+    function clearGlobalErr() {
+      D.globalErr.textContent = '';
+      D.globalErr.classList.remove('show');
+    }
+
+    /* ── TOAST ───────────────────────────────────────────────── */
+
+    function toast(msg, type = '') {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.textContent = msg;
+      D.toastWrap.appendChild(t);
+      setTimeout(() => t.remove(), 4500);
+    }
+
+    /* ── LOADING MESSAGE CYCLE ───────────────────────────────── */
+
+    let msgTimer = null;
+
+    function startLoadingMsg() {
+      let i = 0;
+      D.loadingMsg.textContent = LOADING_STEPS[0];
+      msgTimer = setInterval(() => {
+        i = (i + 1) % LOADING_STEPS.length;
+        D.loadingMsg.textContent = LOADING_STEPS[i];
+      }, 2300);
+    }
+
+    function stopLoadingMsg() {
+      clearInterval(msgTimer);
+      D.loadingMsg.textContent = '';
+    }
+
+    /* ── SKELETON HTML ───────────────────────────────────────── */
+
+    function skelCard(color) {
+      return `
+        <div class="skel-card ${color}">
+          <div class="skel" style="height:24px;width:130px;border-radius:100px;margin-bottom:12px;"></div>
+          <div class="skel" style="height:12px;width:90%;margin-bottom:8px;"></div>
+          <div class="skel" style="height:12px;width:70%;margin-bottom:18px;"></div>
+          <div style="height:1px;background:var(--border);margin-bottom:18px;"></div>
+          <div class="skel" style="height:10px;width:50px;margin-bottom:7px;border-radius:4px;"></div>
+          <div class="skel" style="height:16px;width:78%;margin-bottom:20px;"></div>
+          <div class="skel" style="height:10px;width:40px;margin-bottom:9px;border-radius:4px;"></div>
+          <div class="skel" style="height:12px;width:95%;margin-bottom:8px;"></div>
+          <div class="skel" style="height:12px;width:88%;margin-bottom:8px;"></div>
+          <div class="skel" style="height:12px;width:92%;margin-bottom:8px;"></div>
+          <div class="skel" style="height:12px;width:75%;margin-bottom:8px;"></div>
+          <div class="skel" style="height:12px;width:85%;margin-bottom:8px;"></div>
+          <div class="skel" style="height:12px;width:60%;margin-bottom:0;"></div>
+        </div>
+      `;
+    }
+
+    /* ── CARD HTML ───────────────────────────────────────────── */
+
+    function cardHTML(email, idx) {
+      const color = email.accentColor || CARD_COLORS[idx];
+      const badge  = BADGE_CLASS[color] || BADGE_CLASS.blue;
+
+      return `
+        <div class="email-card ${color}" id="card-${idx}">
+          <div class="tone-badge ${badge}">${esc(email.tone)}</div>
+          <p class="strategy">"${esc(email.strategy)}"</p>
+          <hr class="card-divider">
+          <div class="field-micro">Subject</div>
+          <div class="subject-line">${esc(email.subject)}</div>
+          <div class="field-micro">Email</div>
+          <div class="email-body">${esc(email.body)}</div>
+          <input
+            class="regen-note"
+            id="regen-note-${idx}"
+            type="text"
+            placeholder="What to change? (optional) — press Enter to regenerate"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();regenCard(${idx});}"
+          >
+          <div class="card-actions">
+            <button class="btn-copy" id="copy-${idx}" onclick="copyEmail(${idx})">
+              <span id="copy-txt-${idx}">Copy Email</span>
+            </button>
+            <button class="btn-regen" id="regen-${idx}" onclick="regenCard(${idx})">
+              ↺ Regenerate
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ── RENDER ──────────────────────────────────────────────── */
+
+    function renderSkeletons() {
+      D.cardsSection.classList.add('visible');
+      D.cardsGrid.innerHTML =
+        skelCard('blue') + skelCard('amber') + skelCard('green');
+    }
+
+    function renderCards(emails) {
+      D.cardsGrid.innerHTML = emails.map((e, i) => cardHTML(e, i)).join('');
+      emails.forEach((_, i) => {
+        setTimeout(() => {
+          const card = el(`card-${i}`);
+          if (card) card.classList.add('show');
+        }, i * 110);
+      });
+    }
+
+    /* ── COPY ────────────────────────────────────────────────── */
+
+    function copyEmail(idx) {
+      if (!state.emails || !state.emails[idx]) return;
+      const { subject, body } = state.emails[idx];
+      navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`).then(() => {
+        const btn = el(`copy-${idx}`);
+        const txt = el(`copy-txt-${idx}`);
+        if (!btn || !txt) return;
+        btn.classList.add('copied');
+        txt.textContent = 'Copied ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          txt.textContent = 'Copy Email';
+        }, 1500);
+      }).catch(() => toast('Could not access clipboard', 'error'));
+    }
+
+    /* ── PER-CARD REGENERATE ─────────────────────────────────── */
+
+    async function regenCard(idx) {
+      if (state.loading || state.cardLoading.some(Boolean)) return;
+      if (!state.lastInputs || !state.emails) return;
+
+      const toneLabel = state.emails[idx].tone;
+      const note      = (el(`regen-note-${idx}`) || {}).value?.trim() || '';
+      state.cardLoading[idx] = true;
+      setRegenButtons(true);
+
+      const card = el(`card-${idx}`);
+      const overlay = document.createElement('div');
+      overlay.className = 'card-overlay';
+      overlay.innerHTML = '<div class="overlay-spin"></div>';
+      card.appendChild(overlay);
+
+      try {
+        const result = await callApi(regenPrompt(state.lastInputs, toneLabel, note));
+
+        if (!Array.isArray(result) || !result[0]) throw Object.assign(new Error('parse'), { type: 'parse' });
+        const email = result[0];
+        if (!email.subject || !email.body)         throw Object.assign(new Error('parse'), { type: 'parse' });
+
+        email.accentColor = state.emails[idx].accentColor;
+        state.emails[idx] = email;
+
+        const tmp = document.createElement('div');
+        tmp.innerHTML = cardHTML(email, idx);
+        const newCard = tmp.firstElementChild;
+        card.replaceWith(newCard);
+        setTimeout(() => newCard.classList.add('show'), 10);
+
+      } catch (err) {
+        handleErr(err);
+        overlay.remove();
+      } finally {
+        state.cardLoading[idx] = false;
+        setRegenButtons(false);
+      }
+    }
+
+    function setRegenButtons(disabled) {
+      [0, 1, 2].forEach(i => {
+        const btn = el(`regen-${i}`);
+        if (btn) btn.disabled = disabled;
+      });
+    }
+
+    /* ── MAIN GENERATE ───────────────────────────────────────── */
+
+    D.genBtn.addEventListener('click', generate);
+
+    async function generate() {
+      if (state.loading) return;
+      clearGlobalErr();
+
+      if (!apiKey()) { showGlobalErr('Add your API key in settings (⚙)'); return; }
+      if (!validate()) return;
+
+      const inp = {
+        bg:     D.targetBg.value.trim(),
+        sender: D.senderCtx.value.trim(),
+        goal:   D.goal.value,
+        extra:  D.extraCtx.value.trim(),
+      };
+
+      state.loading    = true;
+      state.lastInputs = inp;
+      state.emails     = null;
+
+      D.genBtn.disabled    = true;
+      D.genLabel.textContent = 'Generating…';
+      D.genIcon.innerHTML  = '<span class="spin"></span>';
+
+      renderSkeletons();
+      startLoadingMsg();
+
+      try {
+        const emails = await callApi(userPrompt(inp));
+
+        if (!Array.isArray(emails) || emails.length < 3) {
+          throw Object.assign(new Error('parse'), { type: 'parse' });
+        }
+        emails.forEach((e, i) => {
+          if (!e.subject || !e.body) throw Object.assign(new Error('parse'), { type: 'parse' });
+        });
+
+        state.emails = emails;
+        stopLoadingMsg();
+        renderCards(emails);
+
+      } catch (err) {
+        stopLoadingMsg();
+        handleErr(err, true);
+        if (!state.emails) {
+          D.cardsGrid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--text-secondary);">
+              <p style="margin-bottom:20px;font-size:14px;">Something went wrong generating the emails.</p>
+              <button
+                onclick="generate()"
+                style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+                       padding:10px 24px;color:var(--text);font-family:Sora,sans-serif;font-size:13px;
+                       cursor:pointer;transition:border-color .2s;"
+                onmouseover="this.style.borderColor='var(--text-secondary)'"
+                onmouseout="this.style.borderColor='var(--border)'"
+              >↺ Try Again</button>
+            </div>
+          `;
+        }
+      } finally {
+        state.loading        = false;
+        D.genBtn.disabled    = false;
+        D.genLabel.textContent = 'Generate 3 Variants';
+        D.genIcon.textContent = '→';
+      }
+    }
+  </script>
+</body>
+</html>
